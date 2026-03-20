@@ -18,12 +18,17 @@ FROM
 Rather than * to select all columns, choose the columns you want
 */
 SELECT
-	PatientId
-	, Tariff
+	p.PatientId
+	, p.Tariff
 	, Ward
 	, Hospital
+, AdmittedDate
+--2024-02-26
+
+
 FROM
-	PatientStay;
+	PatientStay p
+	;
 
 /*
 Using a table alias (ps in the example below) is good practice and helps in a few ways 
@@ -35,6 +40,7 @@ SELECT
 	, p.Ward
 	, p.Tariff
 	, p.Hospital
+	, p.AdmittedDate
 FROM
 	PatientStay p;
 
@@ -49,8 +55,13 @@ SELECT
 	, ps.Ward
 	, ps.Tariff
 FROM
-	PatientStay ps;
+	PatientStay ps
 
+	WHERE
+	ps.Hospital in ('Oxleas', 'Kingston')
+	--OR
+--ps.Hospital = ('Kingston')
+;
 /*
 some alternative WHERE clauses.  Try these out
 
@@ -118,6 +129,8 @@ SELECT
 	, ps.Hospital
 	, ps.Ward
 	, ps.Tariff
+, DATEIFF(Day, ps.AdmittedDate, ps.discharge) AS DaysInHospital
+
 FROM
 	PatientStay ps;
 
@@ -209,3 +222,46 @@ FROM
 	PatientStay ps
 JOIN DimHospital h ON
 	ps.Hospital = h.Hospital;
+
+
+SELECT
+	ps.PatientId
+	, ps.AdmittedDate
+	, h.HospitalType
+	, h.HospitalSize
+, ps.Hospital
+, H.Hospital
+FROM
+	PatientStay ps
+	--LEFT JOIN DimHospitalBad h ON
+RIGHT JOIN DimHospitalBad h ON
+--FULL OUTER JOIN DimHospitalBad h ON
+	ps.Hospital = h.Hospital;
+
+
+SELECT * FROM DimHospitalBad
+
+
+/*
+ A more precise way of doing a JOIN
+*/
+ 
+SELECT
+    ps.PatientId
+    , ps.AdmittedDate
+    , PS.Hospital
+    , h.Hospital
+    , h.HospitalType
+    , h.HospitalSize
+FROM
+    PatientStay ps
+FULL OUTER JOIN DimHospitalBad h ON
+    ps.Hospital = h.Hospital;
+ 
+ 
+SELECT * FROM DimHospital
+ 
+SELECT * FROM Address
+ 
+SELECT * FROM DimHospital CROSS JOIN Address
+ 
